@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CoC TH19 wall skeleton generator preferences v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "seed",
+    "townHall",
+    "map",
+    "preferences",
+    "constraints"
+  ],
+  "properties": {
+    "format": {
+      "const": "coc-skeleton-config-v0.1"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "townHall": {
+      "const": 19
+    },
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "const": 44
+        },
+        "height": {
+          "const": 44
+        }
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symmetry",
+        "symmetry_mode",
+        "compartment_count",
+        "compartment_style",
+        "nesting",
+        "openness",
+        "irregularity",
+        "core_offset"
+      ],
+      "properties": {
+        "symmetry": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "symmetry_mode": {
+          "enum": [
+            "none",
+            "mirror",
+            "rotational"
+          ]
+        },
+        "compartment_count": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          ],
+          "items": false
+        },
+        "compartment_style": {
+          "enum": [
+            "large",
+            "mixed",
+            "small"
+          ]
+        },
+        "nesting": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "openness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "irregularity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "core_offset": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": -0.5,
+              "maximum": 0.5
+            },
+            {
+              "type": "number",
+              "minimum": -0.5,
+              "maximum": 0.5
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_budget"
+      ],
+      "properties": {
+        "wall_budget": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 350
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "coc-skeleton-config-v0.1",
+  "seed": 20261205,
+  "townHall": 19,
+  "map": {
+    "width": 44,
+    "height": 44
+  },
+  "preferences": {
+    "symmetry": 0.35,
+    "symmetry_mode": "rotational",
+    "compartment_count": [
+      8,
+      12
+    ],
+    "compartment_style": "mixed",
+    "nesting": 0.7,
+    "openness": 0.4,
+    "irregularity": 0.65,
+    "core_offset": [
+      0.12,
+      -0.08
+    ]
+  },
+  "constraints": {
+    "wall_budget": 350
+  }
+}
