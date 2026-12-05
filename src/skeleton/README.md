@@ -1,5 +1,17 @@
 # TH19 城墙骨架生成器 v0.1
 
+## 网页预览
+
+在仓库根目录启动静态服务器，然后打开 `http://127.0.0.1:8080/`，选择顶部的「TH19 城墙骨架」。
+
+```sh
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+先选预设，再修改种子、墙量或其他参数。画面和统计会随有效输入更新。「45° 菱形」将原点 `(0, 0)` 放在顶部，X 向右下，Y 向左下；「俯视」将原点放在左上。墙量不足或参数无效时，画面会保留上次有效结果并显示原因。
+
+## 命令行生成
+
 使用 Node.js 20 或以上版本。从仓库根目录运行以下命令，把 `mirror.json` 换成 [`nested.json`](../../examples/skeleton/nested.json)、[`open.json`](../../examples/skeleton/open.json) 或[自定义配置](../../examples/skeleton/preferences-v0.1.json)即可生成其他风格。
 
 ```sh

@@ -110,7 +110,7 @@ npm run sync:catalog                   # 修改data/catalog.json后运行
 - [Skeleton Generator v0.1 的开发任务与验收标准](docs/skeleton-generator-v0.1.md)
 - [生成器源码目录](src/skeleton/README.md) · [示例配置](examples/skeleton/preferences-v0.1.json) · [Codex 指南](AGENTS.md)
 
-TH19 城墙骨架可用独立命令行生成、验证、局部编辑和导出 SVG，详见[使用说明](src/skeleton/README.md)。可运行 `npm run sync:th19` 更新 TH19 派生目录。
+启动网页后可在「TH19 城墙骨架」标签页调整参数并实时预览，支持俯视与顶部为原点的 45° 菱形视图。也可用独立命令行生成、验证、局部编辑和导出 SVG，详见[使用说明](src/skeleton/README.md)。可运行 `npm run sync:th19` 更新 TH19 派生目录。
 
 ```sh
 node scripts/skeleton-cli.mjs generate examples/skeleton/preferences-v0.1.json skeleton.json

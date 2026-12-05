@@ -3,18 +3,22 @@ This environment may block file/http navigations in headless browsers; tests loa
 an equivalent temporary script bundle via page.set_content. Production remains ES Modules.
 """
 from pathlib import Path
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 import re,os,shutil,time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 
 def bundled_test_html():
-    h=(ROOT/'index.html').read_text()
-    css=(ROOT/'src/styles.css').read_text()
+    h=(ROOT/'index.html').read_text(encoding='utf-8')
+    css=(ROOT/'src/styles.css').read_text(encoding='utf-8')
+    h=h.replace('<script type="module" src="./src/workbench.mjs"></script>','')
     h=h.replace('<link rel="stylesheet" href="./src/styles.css">','<style>'+css+'</style>')
     scripts=[ROOT/'src/topology.mjs',ROOT/'src/catalog.generated.mjs',ROOT/'src/fill-engine.mjs',ROOT/'src/layout-contract.mjs',ROOT/'src/samples.mjs',ROOT/'src/main.js']
     codes=[]
     for f in scripts:
-        s=f.read_text()
+        s=f.read_text(encoding='utf-8')
         s=re.sub(r'^import .*?;\s*$', '',s,flags=re.M)
         s=re.sub(r'^export (const|function|class) ',r'\1 ',s,flags=re.M)
         s=re.sub(r'^export \{[^;]+;\s*$', '',s,flags=re.M)
@@ -22,6 +26,85 @@ def bundled_test_html():
     h=h.replace('<script type="module" src="./src/main.js"></script>','<script>\n'+'\n'.join(codes[:1])+ '\nconst T={GRID,key,boundsCheck,placementCheck,deploymentMask,boundaryEdges,deploymentStatus,allowedRegions,stats,validateLayout};\n'+'\n'.join(codes[1:])+'\n</script>')
     assert 'type="module"' not in h
     return h
+
+def screenshot(page, name):
+    directory = os.environ.get('SCREENSHOT_DIR')
+    if directory:
+        target = Path(directory)
+        target.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=target / name, full_page=True)
+
+class QuietStaticHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+def check_skeleton_panel(browser):
+    handler = partial(QuietStaticHandler, directory=ROOT)
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            for width, height in [(1440, 900), (390, 844)]:
+                page = browser.new_page(viewport={'width': width, 'height': height})
+                errors = []
+                page.on('pageerror', lambda error: errors.append(str(error)))
+                page.goto(f'http://127.0.0.1:{server.server_port}/')
+                layout = page.locator('#layout-tab')
+                skeleton = page.locator('#skeleton-tab')
+                layout_stats = page.locator('#stat').inner_text()
+                layout.press('ArrowRight')
+                expect(skeleton).to_have_attribute('aria-selected', 'true')
+                expect(page.locator('#layout-actions')).to_be_hidden()
+                stats = page.locator('#skeleton-stats')
+                expect(stats).to_contain_text('墙格')
+                assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+
+                walls = page.locator('#skeleton-walls')
+                original = walls.get_attribute('d')
+                assert original.count('M') == int(re.search(r'墙格 (\d+)', stats.inner_text()).group(1))
+                frame = page.locator('#skeleton-map')
+                projection = frame.get_attribute('transform')
+                assert frame.evaluate('''frame => {
+                    const matrix = frame.transform.baseVal.getItem(0).matrix;
+                    const corners = [[0,0], [44,0], [0,44], [44,44]].map(([x,y]) => new DOMPoint(x,y).matrixTransform(matrix));
+                    return corners.slice(1).every(point => point.y > corners[0].y) &&
+                        corners[1].x > 0 && corners[2].x < 0 && Math.abs(matrix.a - matrix.b) < 1e-9;
+                }''')
+                page.get_by_role('button', name='俯视', exact=True).click()
+                expect(frame).to_have_attribute('transform', 'matrix(1 0 0 1 0 0)')
+                expect(walls).to_have_attribute('d', original)
+                page.get_by_role('button', name='45° 菱形').click()
+                expect(frame).to_have_attribute('transform', projection)
+                screenshot(page, f'th19-skeleton-{width}.png')
+
+                page.locator('#skeleton-preset').select_option('open')
+                expect(walls).not_to_have_attribute('d', original)
+                expect(page.locator('#skeleton-openness')).to_have_value('1')
+                open_walls = walls.get_attribute('d')
+                page.locator('#skeleton-openness').press('Home')
+                expect(page.locator('output[for="skeleton-openness"]')).to_have_text('0.00')
+                expect(walls).not_to_have_attribute('d', open_walls)
+                seed = page.get_by_label('随机种子')
+                previous = walls.get_attribute('d')
+                seed.fill('12345')
+                expect(walls).not_to_have_attribute('d', previous)
+                previous = walls.get_attribute('d')
+                page.get_by_label('城墙段数上限').fill('0')
+                expect(page.locator('#skeleton-feedback')).to_contain_text('上次有效')
+                expect(walls).to_have_attribute('d', previous)
+                page.get_by_label('城墙段数上限').fill('350')
+                expect(page.locator('#skeleton-feedback')).not_to_contain_text('上次有效')
+
+                skeleton.press('ArrowLeft')
+                expect(page.locator('#layout-actions')).to_be_visible()
+                expect(page.locator('#stat')).to_have_text(layout_stats)
+                page.locator('#skeleton-tab').click()
+                expect(seed).to_have_value('12345')
+                expect(walls).to_have_attribute('d', previous)
+                assert not errors, errors
+                page.close()
+                print(f'PASS TH19 {width}x{height}, live options, 45° origin, valid preview and tab isolation')
+        finally:
+            server.shutdown()
 
 with sync_playwright() as playwright:
     browser_executable=os.environ.get('BROWSER_PATH') or shutil.which('chromium') or shutil.which('google-chrome')
@@ -54,7 +137,8 @@ with sync_playwright() as playwright:
         page.locator('[data-view="top"]').click()
         assert page.locator('[data-view="top"]').get_attribute('class')=='view active'
         page.locator('[data-view="iso"]').click()
-        if width==1440:page.screenshot(path='/mnt/data/TH18_v0.2_browser.png',full_page=True)
+        if width==1440:screenshot(page, 'th18-editor.png')
         page.close()
         print(f'PASS {width}x{height}, stable {after["scroll"]}px, draft+validation+view controls')
+    check_skeleton_panel(browser)
     browser.close()

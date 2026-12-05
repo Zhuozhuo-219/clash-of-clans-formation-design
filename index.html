@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>TH18 · 44×44 网格与下兵线实验室</title>
+<title>部落冲突 · 44×44 阵型设计实验室</title>
 <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">18</div><div><h1>阵型网格 · 下兵线实验室</h1><small>44 × 44 ｜ 中国大陆18本资料快照 2026-11-10 ｜ Prototype v0.2.0</small></div></div>
- <div class="actions"><button id="demo">载入示例</button><button id="save" class="primary">导出阵型 JSON</button><button id="load">导入 JSON</button><button id="shot">保存画布 PNG</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+ <div class="brand"><div class="logo" id="town-hall-mark">18</div><div><h1>阵型网格 · 下兵线实验室</h1><small id="workbench-subtitle">44 × 44 ｜ 中国大陆18本资料快照 2026-11-10 ｜ Prototype v0.2.0</small></div></div>
+ <div class="actions" id="layout-actions"><button id="demo">载入示例</button><button id="save" class="primary">导出阵型 JSON</button><button id="load">导入 JSON</button><button id="shot">保存画布 PNG</button><input id="file" type="file" accept="application/json,.json" hidden></div>
 </header>
-<main>
+<nav class="workbench-tabs" role="tablist" aria-label="阵型工作区">
+ <button type="button" id="layout-tab" role="tab" aria-selected="true" aria-controls="layout-panel">TH18 阵型编辑</button>
+ <button type="button" id="skeleton-tab" role="tab" aria-selected="false" aria-controls="skeleton-panel" tabindex="-1">TH19 城墙骨架</button>
+</nav>
+<main id="layout-panel" role="tabpanel" aria-labelledby="layout-tab">
 <aside>
  <section><h2>建筑与陷阱</h2><div class="segment" id="groups"><button class="active" data-group="all">全部</button><button data-group="core">核心</button><button data-group="defense">防御</button><button data-group="wall">城墙</button><button data-group="resource">资源</button><button data-group="utility">其他</button><button data-group="trap">陷阱</button></div>
  <input id="search" type="search" placeholder="搜索建筑（例如：特斯拉）" aria-label="搜索建筑"><select id="picker" aria-label="选择建筑"></select><div id="chosen"></div></section>
@@ -34,6 +38,69 @@
  <div class="status"><span id="stat">正在初始化...</span><span>本地自动存档（若浏览器允许） · 静态服务器运行 · 非游戏客户端导入链接</span></div>
 </div>
 </main>
+<section id="skeleton-panel" class="skeleton-panel" role="tabpanel" aria-labelledby="skeleton-tab" hidden>
+ <aside>
+  <form id="skeleton-form">
+   <fieldset disabled>
+    <legend>生成参数</legend>
+    <label class="skeleton-field">风格预设
+     <select id="skeleton-preset">
+      <option value="preferences-v0.1">默认混合</option>
+      <option value="mirror">中轴镜像</option>
+      <option value="nested">偏心嵌套</option>
+      <option value="open">开放引导</option>
+     </select>
+    </label>
+    <div class="skeleton-fields">
+     <label class="skeleton-field"><span>随机种子</span><input name="seed" type="number" required min="0" max="4294967295" step="1"></label>
+     <label class="skeleton-field"><span>城墙段数上限</span><input name="wall_budget" type="number" required min="0" max="350" step="1"></label>
+     <label class="skeleton-field"><span>最少封闭子块</span><input name="min_compartments" type="number" required min="1" max="30" step="1"></label>
+     <label class="skeleton-field"><span>最多封闭子块</span><input name="max_compartments" type="number" required min="1" max="30" step="1"></label>
+     <label class="skeleton-field">子块大小
+      <select name="compartment_style"><option value="large">大块</option><option value="mixed">混合</option><option value="small">小块</option></select>
+     </label>
+     <label class="skeleton-field">对称方式
+      <select name="symmetry_mode"><option value="none">无</option><option value="mirror">左右镜像</option><option value="rotational">180° 旋转</option></select>
+     </label>
+    </div>
+    <div class="skeleton-sliders">
+     <div class="skeleton-slider"><label for="skeleton-symmetry">对称偏好</label><output for="skeleton-symmetry"></output><input id="skeleton-symmetry" name="symmetry" type="range" min="0" max="1" step="0.01"></div>
+     <div class="skeleton-slider"><label for="skeleton-nesting">嵌套程度</label><output for="skeleton-nesting"></output><input id="skeleton-nesting" name="nesting" type="range" min="0" max="1" step="0.01"></div>
+     <div class="skeleton-slider"><label for="skeleton-openness">开放程度</label><output for="skeleton-openness"></output><input id="skeleton-openness" name="openness" type="range" min="0" max="1" step="0.01"></div>
+     <div class="skeleton-slider"><label for="skeleton-irregularity">不规则程度</label><output for="skeleton-irregularity"></output><input id="skeleton-irregularity" name="irregularity" type="range" min="0" max="1" step="0.01"></div>
+     <div class="skeleton-slider"><label for="skeleton-offset-x">核心 X 偏移</label><output for="skeleton-offset-x"></output><input id="skeleton-offset-x" name="offset_x" type="range" min="-0.5" max="0.5" step="0.01"></div>
+     <div class="skeleton-slider"><label for="skeleton-offset-y">核心 Y 偏移</label><output for="skeleton-offset-y"></output><input id="skeleton-offset-y" name="offset_y" type="range" min="-0.5" max="0.5" step="0.01"></div>
+    </div>
+   </fieldset>
+  </form>
+ </aside>
+ <div class="stage skeleton-stage">
+  <div class="toolbar">
+   <div class="controls" role="group" aria-label="骨架视角">
+    <button type="button" class="view active" data-skeleton-view="diamond" aria-pressed="true">45° 菱形</button>
+    <button type="button" class="view" data-skeleton-view="top" aria-pressed="false">俯视</button>
+   </div>
+   <div class="skeleton-legend" aria-label="图例"><span><i class="wall-swatch"></i>墙格</span><span><i class="opening-swatch"></i>开口</span></div>
+  </div>
+  <div class="skeleton-preview">
+   <svg id="skeleton-board" role="img" aria-label="44×44 城墙骨架网格" viewBox="-36 -5 72 72">
+    <g id="skeleton-map">
+     <rect class="skeleton-ground" width="44" height="44"></rect>
+     <path id="skeleton-grid" class="skeleton-grid"></path>
+     <path id="skeleton-walls" class="skeleton-walls"></path>
+     <path id="skeleton-openings" class="skeleton-openings"></path>
+    </g>
+    <circle id="skeleton-origin" class="skeleton-origin" r="0.45"></circle>
+    <text id="skeleton-origin-label" class="skeleton-coordinate">(0, 0)</text>
+    <text id="skeleton-x-label" class="skeleton-coordinate">X</text>
+    <text id="skeleton-y-label" class="skeleton-coordinate">Y</text>
+   </svg>
+  </div>
+  <div class="status" id="skeleton-stats" hidden></div>
+  <p class="skeleton-feedback" id="skeleton-feedback" role="status">正在载入预设…</p>
+ </div>
+</section>
 <script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/workbench.mjs"></script>
 </body>
 </html>
