@@ -101,6 +101,22 @@ npm run sync:catalog                   # 修改data/catalog.json后运行
 
 建筑历史缩小尺寸的官方依据：[Supercell 2019 December Update Patch Notes](https://supercell.com/en/games/clashofclans/blog/news/december-update-patch-notes/)；2026年兵营尺寸参考：[Goblins Farm Army Camp](https://goblinsfarm.com/wiki/buildings/army-camp.html)；英雄殿堂：[GiBiArena Hero Hall](https://www.gibiarena.com/en/clash-of-clans/upgrades/hero-hall)。
 
+## TH19 研究层与 Skeleton Generator v0.1（新增）
+
+2026年11月16日发布的**TH19** 数据增量与 TH18 编辑器分开维护。官方更新核实为：350段城墙（其中最多150段可升20级）、5座防空火箭、10个弹簧陷阱、2座尖刺塔、2座由普通箭塔+投石炮合并的烟花炮手塔、1座守卫神殿，另有从8本开始使用的小队训练营。空中炸弹/骷髅陷阱增加的是等级而非新数量。所有新建筑占地均待**国服实测**。
+
+- [TH19 官方增量说明](docs/TH19-update-2026-11-16.md)
+- [TH19 增量数据](data/th19/update-2026-11-16.json) · [TH19 可部署几何目录](data/th19/catalog.json)
+- [Skeleton Generator v0.1 的开发任务与验收标准](docs/skeleton-generator-v0.1.md)
+- [生成器源码目录](src/skeleton/README.md) · [示例配置](examples/skeleton/preferences-v0.1.json) · [Codex 指南](AGENTS.md)
+
+启动网页后可在「TH19 城墙骨架」标签页调整参数并实时预览，支持俯视与顶部为原点的 45° 菱形视图。也可用独立命令行生成、验证、局部编辑和导出 SVG，详见[使用说明](src/skeleton/README.md)。可运行 `npm run sync:th19` 更新 TH19 派生目录。
+
+```sh
+node scripts/skeleton-cli.mjs generate examples/skeleton/preferences-v0.1.json skeleton.json
+node scripts/skeleton-cli.mjs svg skeleton.json skeleton.svg
+```
+
 ## License
 
 尚未确定开源许可证。请勿在未获授权的情况下加入 Supercell / 腾讯素材、游戏客户端文件或私人账号数据。

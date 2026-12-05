@@ -49,3 +49,9 @@ npm test
 python3 -m http.server 8080
 # 另一个终端：python3 tests/test_canvas_layout.py (需要 playwright 和 Chromium)
 ```
+
+## TH19 + Skeleton 准备阶段（2026-12-05）
+
+该文档前文描述现有 TH18 可运行编辑器。TH19 **仅新增可选版本的数据层**（`data/th19/update-2026-11-16.json` 与派生 `data/th19/catalog.json`），目前不切换旧编辑器/TH18草案协议。未来通过显式 townHall/version 选择接入，不能误把 TH18 旧阵型默认升级为19本。
+
+`src/skeleton/` 提供独立的骨架生成和编辑模块。导出保留层级树、独立城墙图和最终离散格点，适配 44×44 地图与 TH19 最多 350 段墙。运行方式见[生成器使用说明](../src/skeleton/README.md)，算法与验收标准见 [Skeleton Generator v0.1](skeleton-generator-v0.1.md)。

@@ -1,0 +1,244 @@
+{
+  "schema": "coc-th19-update-v0.1",
+  "release_date": "2026-11-16",
+  "researched_as_of": "2026-12-05",
+  "server_target": "CN/Tencent",
+  "source_scope": "official_international_release_CN_parity_unverified",
+  "base_catalog": "../catalog.json",
+  "map": {
+    "width": 44,
+    "height": 44,
+    "buildable_mask_verified": false
+  },
+  "sources": [
+    {
+      "id": "supercell_th19_2026_11_16",
+      "url": "https://supercell.com/en/games/clashofclans/blog/release-notes/the-clash-of-titans-update-is-rolling-out/",
+      "role": "primary_official",
+      "published": "2026-11-16"
+    },
+    {
+      "id": "goblinsfarm_spiky",
+      "url": "https://goblinsfarm.com/wiki/buildings/spiky-tower.html",
+      "role": "secondary_geometry"
+    },
+    {
+      "id": "goblinsfarm_firecracker",
+      "url": "https://goblinsfarm.com/wiki/buildings/firecracker-tower.html",
+      "role": "secondary_geometry"
+    },
+    {
+      "id": "goblinsfarm_guardian",
+      "url": "https://goblinsfarm.com/wiki/buildings/guardian-shrine.html",
+      "role": "secondary_geometry"
+    },
+    {
+      "id": "cocmap_squad_barracks",
+      "url": "https://cocmap.com/de/clash-of-clans/unit/squad-barracks-home-village",
+      "role": "secondary_geometry"
+    }
+  ],
+  "placement_changes": [
+    {
+      "id": "wall",
+      "previous_count": 325,
+      "count": 350,
+      "max_level": 20,
+      "max_level_20_upgradable_count": 150,
+      "reason": "25 new wall segments; only 150 can reach level 20"
+    },
+    {
+      "id": "air_defense",
+      "previous_count": 4,
+      "count": 5,
+      "max_level": 17
+    },
+    {
+      "id": "spring_trap",
+      "previous_count": 9,
+      "count": 10,
+      "max_level": 14
+    },
+    {
+      "id": "archer_tower",
+      "previous_count": 2,
+      "count": 0,
+      "reason": "both remaining level 21 archer towers consumed by 2 Firecracker Towers"
+    },
+    {
+      "id": "scattershot",
+      "previous_count": 2,
+      "count": 0,
+      "reason": "both level 7 Scattershots consumed by 2 Firecracker Towers"
+    }
+  ],
+  "added_objects": [
+    {
+      "id": "spiky_tower",
+      "name": "尖刺塔",
+      "name_en": "Spiky Tower",
+      "w": 3,
+      "h": 3,
+      "max": 2,
+      "group": "defense",
+      "zoneSource": true,
+      "max_level": 2,
+      "footprint_source": "goblinsfarm_spiky",
+      "footprint_verification": "secondary_reference_pending_CN",
+      "combat": {
+        "mechanic": "reflect_attacker_max_hp_pct_on_hit",
+        "reflect_pct_by_level": [
+          0.06,
+          0.09
+        ],
+        "hp_by_level": [
+          5959,
+          6363
+        ],
+        "wake_range_tiles": 11,
+        "spin_up_seconds": 1,
+        "does_not_attack_proactively": true,
+        "trigger_excludes": [
+          "spells",
+          "hero_equipment_abilities",
+          "fatal_hit"
+        ],
+        "freeze_immune": true
+      }
+    },
+    {
+      "id": "firecracker_tower",
+      "name": "烟花炮手塔",
+      "name_en": "Firecracker Tower",
+      "w": 3,
+      "h": 3,
+      "max": 2,
+      "group": "defense",
+      "zoneSource": true,
+      "max_level": 2,
+      "footprint_source": "goblinsfarm_firecracker",
+      "footprint_verification": "secondary_reference_pending_CN",
+      "merge": {
+        "consumes": [
+          {
+            "id": "archer_tower",
+            "count": 1,
+            "min_level": 21
+          },
+          {
+            "id": "scattershot",
+            "count": 1,
+            "min_level": 7
+          }
+        ]
+      },
+      "combat": {
+        "targets": [
+          "ground",
+          "air"
+        ],
+        "attack_range_tiles": 10,
+        "interval_seconds": 1.8,
+        "damage_per_rocket_by_level": [
+          483,
+          501
+        ],
+        "spark_damage_max_by_level": [
+          365,
+          385
+        ],
+        "hp_by_level": [
+          6500,
+          6700
+        ]
+      }
+    },
+    {
+      "id": "guardian_shrine",
+      "name": "守卫神殿",
+      "name_en": "Guardian Shrine",
+      "name_cn_aliases": [
+        "守卫殿堂"
+      ],
+      "w": 3,
+      "h": 3,
+      "max": 1,
+      "group": "utility",
+      "zoneSource": true,
+      "max_level": 1,
+      "footprint_source": "goblinsfarm_guardian",
+      "footprint_verification": "secondary_reference_pending_CN",
+      "mechanic": {
+        "guardian_defense_host": true,
+        "guardians_active_at_once": 1,
+        "replaces_town_hall_guardian_host": true
+      }
+    },
+    {
+      "id": "squad_barracks",
+      "name": "小队训练营",
+      "name_en": "Squad Barracks",
+      "w": 3,
+      "h": 3,
+      "max": 1,
+      "group": "utility",
+      "zoneSource": true,
+      "max_level": 12,
+      "unlock_town_hall": 8,
+      "footprint_source": "cocmap_squad_barracks",
+      "footprint_verification": "secondary_reference_pending_CN",
+      "note": "Introduced with TH19 patch but available from TH8; not a TH19-only unlock"
+    }
+  ],
+  "level_changes": {
+    "buildings": {
+      "town_hall": 19,
+      "clan_castle": 15,
+      "laboratory": 17,
+      "hero_hall": 13,
+      "gold_storage": 20,
+      "elixir_storage": 20,
+      "dark_elixir_storage": 14,
+      "gold_mine": 18,
+      "elixir_collector": 18,
+      "dark_elixir_drill": 12,
+      "air_defense": 17,
+      "hidden_tesla": 18,
+      "x_bow": 14,
+      "multi_archer_tower": 5,
+      "multi_gear_tower": 4,
+      "ricochet_cannon": 5,
+      "builder_s_hut": 9,
+      "wall": 20,
+      "spell_factory": 10
+    },
+    "traps": {
+      "air_bomb": 14,
+      "skeleton_trap": 6,
+      "spring_trap": 14
+    },
+    "guardians": {
+      "smasher": 10
+    }
+  },
+  "supercharge_reset_types": [
+    "air_defense",
+    "hidden_tesla",
+    "x_bow",
+    "multi_archer_tower",
+    "multi_gear_tower",
+    "ricochet_cannon",
+    "builder_s_hut",
+    "gold_mine",
+    "elixir_collector",
+    "dark_elixir_drill"
+  ],
+  "town_hall_guardian_host": "guardian_shrine",
+  "limitation_notes": [
+    "Mainland China client parity remains unverified; source is official international release.",
+    "All layout-facing dimensions of new buildings rely on secondary references; verify in mainland client.",
+    "TH19 introduces no other confirmed new trap COUNT in the official release beyond the 10th Spring Trap; Air Bomb and Skeleton Trap gain LEVELS.",
+    "Do not add two Firecracker Towers without subtracting two Archer Towers and two Scattershots.",
+    "TH19 new level does not imply all 350 wall pieces can be level 20."
+  ]
+}
