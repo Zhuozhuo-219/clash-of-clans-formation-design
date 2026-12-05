@@ -1,7 +1,4 @@
-/**
- * Config contract only. Does NOT generate a wall skeleton.
- * The implementation planned in docs/skeleton-generator-v0.1.md should call this first.
- */
+/** Shared input contract for full and regional skeleton generation. */
 export const SKELETON_CONFIG_FORMAT = 'coc-skeleton-config-v0.1';
 const UNIT_KEYS = ['symmetry', 'nesting', 'openness', 'irregularity'];
 export function validateSkeletonConfig(input) {

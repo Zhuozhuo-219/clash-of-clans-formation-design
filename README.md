@@ -110,7 +110,12 @@ npm run sync:catalog                   # 修改data/catalog.json后运行
 - [Skeleton Generator v0.1 的开发任务与验收标准](docs/skeleton-generator-v0.1.md)
 - [生成器源码目录](src/skeleton/README.md) · [示例配置](examples/skeleton/preferences-v0.1.json) · [Codex 指南](AGENTS.md)
 
-可运行 `npm run sync:th19` 更新 TH19 派生目录。当前**TH18 编辑器仍默认使用旧版本目录**；尚未支持 TH19 编辑器切换。新增 Skeleton 目录已提供可复现随机数和参数验证器，**几何生成主体由后续 Codex 任务实现**。
+TH19 城墙骨架可用独立命令行生成、验证、局部编辑和导出 SVG，详见[使用说明](src/skeleton/README.md)。可运行 `npm run sync:th19` 更新 TH19 派生目录。
+
+```sh
+node scripts/skeleton-cli.mjs generate examples/skeleton/preferences-v0.1.json skeleton.json
+node scripts/skeleton-cli.mjs svg skeleton.json skeleton.svg
+```
 
 ## License
 
